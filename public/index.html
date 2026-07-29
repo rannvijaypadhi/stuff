@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚽ Soccer Sign-Up</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a6b2f 0%, #2d9e4f 50%, #1a6b2f 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent, transparent 60px,
+        rgba(255,255,255,0.04) 60px,
+        rgba(255,255,255,0.04) 120px
+      );
+      pointer-events: none;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0a3d1f, #1a6b2f);
+      padding: 32px 28px 24px;
+      text-align: center;
+      position: relative;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 30px;
+      background: #fff;
+      border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+    }
+    .ball-icon { font-size: 56px; line-height: 1; margin-bottom: 10px; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4)); }
+    .header h1 { color: #fff; font-size: 28px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .header p  { color: #a8e6c0; font-size: 14px; margin-top: 6px; }
+
+    .form-body { padding: 32px 32px 28px; }
+    .field-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a6b2f;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 7px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #d4e8da;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #222;
+      background: #f7fbf8;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: #1a6b2f;
+      box-shadow: 0 0 0 3px rgba(26,107,47,0.15);
+      background: #fff;
+    }
+
+    .position-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .position-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #d4e8da;
+      border-radius: 12px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #f7fbf8;
+      user-select: none;
+    }
+    .position-card:hover { border-color: #1a6b2f; background: #eef8f1; }
+    .position-card.selected { border-color: #1a6b2f; background: #1a6b2f; color: #fff; }
+    .position-card .pos-icon { font-size: 28px; margin-bottom: 5px; }
+    .position-card .pos-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .position-card .pos-desc { font-size: 10px; color: #888; margin-top: 2px; }
+    .position-card.selected .pos-desc { color: #a8e6c0; }
+    input[type="radio"].pos-radio { display: none; }
+
+    .equipment-box {
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      border-left: 4px solid #e2a800;
+      background: #fffbea;
+    }
+    .equipment-box h3 { font-size: 13px; font-weight: 800; color: #b07c00; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .equipment-box ul { list-style: none; }
+    .equipment-box ul li { font-size: 13.5px; color: #555; padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+    .equipment-box ul li .eq-icon { font-size: 18px; }
+
+    .gk-notice {
+      display: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-left: 4px solid #c0392b;
+      background: #fff5f5;
+    }
+    .gk-notice.visible { display: block; }
+    .gk-notice h3 { font-size: 13px; font-weight: 800; color: #c0392b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .gk-notice p { font-size: 13.5px; color: #666; }
+
+    .error-msg { font-size: 12px; color: #c0392b; margin-top: 5px; display: none; }
+    .error-msg.visible { display: block; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #1a6b2f, #2d9e4f);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 14px rgba(26,107,47,0.4);
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,107,47,0.45); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Spinner inside button */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #c0392b;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Success screen */
+    .success-screen { display: none; padding: 48px 32px; text-align: center; }
+    .success-screen.visible { display: block; }
+    .success-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-screen h2 { color: #1a6b2f; font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+    .success-screen p { color: #555; font-size: 15px; line-height: 1.6; }
+
+    .summary-box {
+      background: #f0f9f3;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    .summary-box .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; border-bottom: 1px solid #d4e8da; }
+    .summary-box .row:last-child { border-bottom: none; }
+    .summary-box .row span:first-child { color: #888; font-weight: 600; }
+    .summary-box .row span:last-child  { color: #222; font-weight: 700; }
+
+    .sheets-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2e7d32;
+      margin-bottom: 16px;
+    }
+
+    .btn-reset {
+      margin-top: 10px;
+      padding: 11px 28px;
+      background: transparent;
+      border: 2px solid #1a6b2f;
+      color: #1a6b2f;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-reset:hover { background: #1a6b2f; color: #fff; }
+
+    .footer {
+      text-align: center;
+      padding: 14px;
+      background: #f3faf5;
+      border-top: 1px solid #e2f0e6;
+      font-size: 12px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <span class="ball-icon">⚽</span>
+    <h1>Soccer Sign-Up</h1>
+    <p>Register your player — Ages 7 to 15</p>
+  </div>
+
+  <!-- ── FORM ── -->
+  <div class="form-body" id="formSection">
+
+    <div class="field-group">
+      <label for="playerName">Player Name (First or Last)</label>
+      <input type="text" id="playerName" placeholder="e.g. Alex or Johnson" maxlength="40" />
+      <div class="error-msg" id="nameError">Please enter a name.</div>
+    </div>
+
+    <div class="field-group">
+      <label for="playerAge">Age</label>
+      <input type="number" id="playerAge" placeholder="Must be between 7 and 15" min="7" max="15" />
+      <div class="error-msg" id="ageError">Age must be between 7 and 15.</div>
+    </div>
+
+    <div class="field-group">
+      <label>Position</label>
+      <div class="position-grid">
+        <label class="position-card" id="card-GK"  onclick="selectPos('GK')">
+          <input type="radio" name="position" value="GK"  class="pos-radio"/>
+          <span class="pos-icon">🧤</span>
+          <span class="pos-name">Goalkeeper</span>
+          <span class="pos-desc">GK · Defends the goal</span>
+        </label>
+        <label class="position-card" id="card-DEF" onclick="selectPos('DEF')">
+          <input type="radio" name="position" value="DEF" class="pos-radio"/>
+          <span class="pos-icon">🛡️</span>
+          <span class="pos-name">Defender</span>
+          <span class="pos-desc">Back line protection</span>
+        </label>
+        <label class="position-card" id="card-MID" onclick="selectPos('MID')">
+          <input type="radio" name="position" value="MID" class="pos-radio"/>
+          <span class="pos-icon">🔄</span>
+          <span class="pos-name">Midfield</span>
+          <span class="pos-desc">Link defense &amp; attack</span>
+        </label>
+        <label class="position-card" id="card-OFF" onclick="selectPos('OFF')">
+          <input type="radio" name="position" value="OFF" class="pos-radio"/>
+          <span class="pos-icon">🎯</span>
+          <span class="pos-name">Offense</span>
+          <span class="pos-desc">Forward · Score goals</span>
+        </label>
+      </div>
+      <div class="error-msg" id="posError">Please select a position.</div>
+    </div>
+
+    <div class="gk-notice" id="gkNotice">
+      <h3>⚠️ Goalkeeper Requirement</h3>
+      <p>🧤 <strong>GK gloves are REQUIRED</strong> for all goalkeepers. Please make sure to bring them!</p>
+    </div>
+
+    <div class="equipment-box">
+      <h3>🎒 What to Bring</h3>
+      <ul>
+        <li><span class="eq-icon">👟</span><span><strong>Cleats</strong> — bring them if you have them</span></li>
+        <li><span class="eq-icon">🦵</span><span><strong>Shin Guards</strong> — bring them if you have them</span></li>
+        <li><span class="eq-icon">💧</span><span><strong>Water Bottle</strong> — stay hydrated!</span></li>
+      </ul>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitForm()">⚽ Register Now</button>
+
+  </div>
+
+  <!-- ── SUCCESS ── -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">🏆</div>
+    <h2>You're Registered!</h2>
+    <div class="sheets-badge">📊 Saved to Google Sheets</div>
+    <p>Welcome to the team! Here's your sign-up summary:</p>
+    <div class="summary-box">
+      <div class="row"><span>Name</span>    <span id="sumName">—</span></div>
+      <div class="row"><span>Age</span>     <span id="sumAge">—</span></div>
+      <div class="row"><span>Position</span><span id="sumPos">—</span></div>
+      <div class="row"><span>Equipment</span><span id="sumEquip">—</span></div>
+    </div>
+    <p id="gkReminder" style="display:none;color:#c0392b;font-weight:700;margin-bottom:12px;">
+      🧤 Don't forget — GK gloves are REQUIRED!
+    </p>
+    <button class="btn-reset" onclick="resetForm()">⟲ Register Another Player</button>
+  </div>
+
+  <div class="footer">⚽ Soccer Registration &nbsp;|&nbsp; Ages 7–15 Only &nbsp;|&nbsp; Data saved to Google Sheets</div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─────────────────────────────────────────────
+  //  PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+  // ─────────────────────────────────────────────
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXFTyhOgDh52N0ZZ0yynjn24NLZSpx4XgmuMC7Q8FTu05kcdtfYr9lMNMNvYH9p9RG/exec";
+  // ─────────────────────────────────────────────
+
+  let selectedPos = '';
+
+  const posLabels = {
+    GK:  '🧤 Goalkeeper',
+    DEF: '🛡️ Defender',
+    MID: '🔄 Midfield',
+    OFF: '🎯 Offense'
+  };
+
+  function selectPos(pos) {
+    selectedPos = pos;
+    document.querySelectorAll('.position-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-' + pos).classList.add('selected');
+    document.querySelector(`input[value="${pos}"]`).checked = true;
+    document.getElementById('gkNotice').classList.toggle('visible', pos === 'GK');
+    document.getElementById('posError').classList.remove('visible');
+  }
+
+  function showToast(msg, color = '#c0392b') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = color;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  function clearErrors() {
+    ['nameError','ageError','posError'].forEach(id =>
+      document.getElementById(id).classList.remove('visible')
+    );
+  }
+
+  async function submitForm() {
+    clearErrors();
+    let valid = true;
+
+    const name = document.getElementById('playerName').value.trim();
+    const ageRaw = document.getElementById('playerAge').value;
+    const age  = parseInt(ageRaw, 10);
+
+    if (!name) {
+      document.getElementById('nameError').classList.add('visible');
+      valid = false;
+    }
+    if (!ageRaw || isNaN(age) || age < 7 || age > 15) {
+      document.getElementById('ageError').classList.add('visible');
+      valid = false;
+    }
+    if (!selectedPos) {
+      document.getElementById('posError').classList.add('visible');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    // Check URL configured
+    if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_URL_HERE") {
+      showToast("⚠️ Apps Script URL not configured — check the README!", '#e67e22');
+      return;
+    }
+
+    // Disable button and show spinner
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Saving...';
+
+    const payload = {
+      name:      name,
+      age:       age,
+      position:  posLabels[selectedPos],
+      timestamp: new Date().toLocaleString()
+    };
+
+    try {
+      // Google Apps Script requires no-cors for cross-origin POST
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      // Populate success screen
+      document.getElementById('sumName').textContent  = name;
+      document.getElementById('sumAge').textContent   = age + ' years old';
+      document.getElementById('sumPos').textContent   = posLabels[selectedPos];
+
+      const equipParts = ['Cleats (if available)', 'Shin Guards (if available)'];
+      if (selectedPos === 'GK') equipParts.push('🧤 GK Gloves (REQUIRED)');
+      document.getElementById('sumEquip').textContent = equipParts.join(' · ');
+
+      document.getElementById('gkReminder').style.display = selectedPos === 'GK' ? 'block' : 'none';
+
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('successScreen').classList.add('visible');
+
+    } catch (err) {
+      showToast('❌ Could not save. Check your connection and try again.');
+      btn.disabled = false;
+      btn.innerHTML = '⚽ Register Now';
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('playerName').value = '';
+    document.getElementById('playerAge').value  = '';
+    selectedPos = '';
+    document.querySelectorAll('.position-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.pos-radio').forEach(r => r.checked = false);
+    document.getElementById('gkNotice').classList.remove('visible');
+    clearErrors();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    btn.innerHTML = '⚽ Register Now';
+
+    document.getElementById('formSection').style.display = '';
+    document.getElementById('successScreen').classList.remove('visible');
+  }
+</script>
+
+</body>
+</html>
